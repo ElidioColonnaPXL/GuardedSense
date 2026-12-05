@@ -1,0 +1,35 @@
+name: Retrain
+
+# Manual: downloads the datasets, retrains every model and uploads the regenerated reports and
+# model files as a build artifact. Nothing is committed; compare the reports with the repo copy.
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "Model slug, ID (GS-0001) or all"
+        default: all
+
+permissions:
+  contents: read
+
+jobs:
+  retrain:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Train
+        run: python -m guardedsense train "${{ inputs.model }}"
+      - name: Differences from the committed reports
+        run: git diff --stat
+      - uses: actions/upload-artifact@v4
+        with:
+          name: retrained
+          path: |
+            models/*/*/reports/
+            reports/
+            artifacts/

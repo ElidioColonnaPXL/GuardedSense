@@ -1,0 +1,101 @@
+{
+  "id": "GS-0001",
+  "model": "sms-spam-naive-bayes",
+  "labels": [
+    "ham",
+    "spam"
+  ],
+  "report_split": "test",
+  "primary_metric": "f1_macro",
+  "seed": 42,
+  "environment": {
+    "python": "3.13.18",
+    "scikit-learn": "1.9.1"
+  },
+  "data_summary": {
+    "messages (raw)": 5574,
+    "duplicates removed": 403,
+    "messages used": 5171,
+    "spam share": "12.6%",
+    "train / test": "4,136 / 1,035"
+  },
+  "params": {
+    "random_state": 42,
+    "test_size": 0.2,
+    "vectorizer": "CountVectorizer(min_df=1, max_df=0.9, ngram_range=(1, 2))",
+    "alpha_grid": [
+      0.01,
+      0.1,
+      0.15,
+      0.2,
+      0.25,
+      0.5,
+      0.75,
+      1.0
+    ],
+    "best_alpha": 0.25,
+    "cv_f1_best": 0.9298,
+    "vocabulary_size": 30831
+  },
+  "notes": [
+    "Feature importance here is the log-probability ratio log P(term|spam) - log P(term|ham): the 20 stemmed terms that push a message hardest towards spam.",
+    "Input to the saved pipeline is preprocessed text; call make_preprocessor() from model.py on raw messages first."
+  ],
+  "figures": [
+    "confusion_matrix.png",
+    "roc_pr_curves.png",
+    "per_class.png",
+    "thresholds.png",
+    "confidence.png",
+    "feature_importance.png"
+  ],
+  "splits": {
+    "test": {
+      "support": 1035,
+      "accuracy": 0.9768,
+      "balanced_accuracy": 0.941,
+      "mcc": 0.8939,
+      "precision_macro": 0.9529,
+      "recall_macro": 0.941,
+      "f1_macro": 0.9469,
+      "precision_weighted": 0.9766,
+      "recall_weighted": 0.9768,
+      "f1_weighted": 0.9767,
+      "per_class": {
+        "ham": {
+          "precision": 0.9846,
+          "recall": 0.9889,
+          "f1": 0.9868,
+          "support": 904
+        },
+        "spam": {
+          "precision": 0.9213,
+          "recall": 0.8931,
+          "f1": 0.907,
+          "support": 131
+        }
+      },
+      "confusion_matrix": [
+        [
+          894,
+          10
+        ],
+        [
+          14,
+          117
+        ]
+      ],
+      "binary": {
+        "positive_class": "spam",
+        "precision": 0.9213,
+        "recall": 0.8931,
+        "f1": 0.907,
+        "false_positive_rate": 0.0111,
+        "false_negative_rate": 0.1069
+      },
+      "roc_auc": 0.9751,
+      "average_precision": 0.9476,
+      "log_loss": 0.1325
+    }
+  }
+}

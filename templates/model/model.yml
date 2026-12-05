@@ -1,0 +1,17 @@
+id: GS-XXXX
+title: __TITLE__
+summary: >-
+  One or two sentences: what the model flags and why an analyst would want it.
+status: experimental
+task: binary                 # binary | multiclass
+domain: __DOMAIN__
+algorithm: Gradient boosting
+dataset: CHANGE-ME           # a key in datasets/datasets.yml
+report_split: test
+primary_metric: f1_macro
+attack: []                   # e.g. [T1204.002]
+source:
+  course: ""
+  certification: ""
+notebooks: []
+tags: []

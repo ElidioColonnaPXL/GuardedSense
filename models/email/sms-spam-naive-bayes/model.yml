@@ -1,0 +1,20 @@
+id: GS-0001
+title: SMS spam classifier
+summary: >-
+  Flags spam and smishing text messages with a bag-of-words naive Bayes model. The same approach
+  works as a cheap first-pass filter for phishing lures in mail or chat.
+status: experimental
+task: binary
+domain: email
+algorithm: Multinomial naive Bayes (unigram + bigram counts)
+dataset: sms-spam-collection
+report_split: test
+primary_metric: f1_macro
+attack: [T1566, T1598]
+source:
+  course: "HTB Academy: Applications of AI in InfoSec"
+  certification: COAE
+notebooks:
+  - notebooks/01_spam_classification.ipynb
+  - notebooks/01b_spam_model_visualizations.ipynb
+tags: [nlp, phishing, smishing, nltk]

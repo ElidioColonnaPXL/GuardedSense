@@ -1,0 +1,31 @@
+# Every dataset a model trains on. `python -m guardedsense data fetch <name>` downloads it into
+# data/<name>/ (git-ignored) and checks each file against its SHA-256. Datasets are never
+# committed: they are large and some carry their own licence terms.
+#
+# A dataset that cannot be downloaded (licensed, behind a login, or live malware) sets
+# `manual: true` and explains in `notes` how to obtain it; fetch then only verifies the files.
+
+sms-spam-collection:
+  title: UCI SMS Spam Collection
+  homepage: https://archive.ics.uci.edu/dataset/228/sms+spam+collection
+  licence: CC BY 4.0
+  files:
+    - name: SMSSpamCollection
+      url: https://archive.ics.uci.edu/static/public/228/sms+spam+collection.zip
+      member: SMSSpamCollection          # file inside the zip archive
+      sha256: 7d039a24a6083ed9ef0f806ebad56bbb976e3aeb8de05669173bfdc4996c239d
+
+nsl-kdd:
+  title: NSL-KDD (KDDTrain+ and KDDTest+)
+  homepage: https://www.unb.ca/cic/datasets/nsl.html
+  licence: research use, see homepage
+  notes: >
+    The HTB module ships both files concatenated as KDD+.txt (148,517 rows). The same rows are
+    fetched here from a public mirror of the UNB release and concatenated in that order.
+  files:
+    - name: KDDTrain+.txt
+      url: https://raw.githubusercontent.com/jmnwong/NSL-KDD-Dataset/master/KDDTrain%2B.txt
+      sha256: 1b86d2f957b33082081bba410fe129b475efebcc13c9014c3f447c8271aadf95
+    - name: KDDTest+.txt
+      url: https://raw.githubusercontent.com/jmnwong/NSL-KDD-Dataset/master/KDDTest%2B.txt
+      sha256: fa46b0935342616aa83b7c2578db355b6a7aaabbc492248172c7a1e8b7ab8f84

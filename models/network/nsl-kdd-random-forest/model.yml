@@ -1,0 +1,20 @@
+id: GS-0002
+title: Network anomaly detection (NSL-KDD)
+summary: >-
+  Classifies network connections as normal or one of four attack families (DoS, Probe,
+  Privilege escalation, Access) from connection statistics, with a random forest.
+status: experimental
+task: multiclass
+domain: network
+algorithm: Random forest (100 trees)
+dataset: nsl-kdd
+report_split: test
+primary_metric: f1_macro
+attack: [T1498, T1499, T1046, T1110, T1068]
+source:
+  course: "HTB Academy: Applications of AI in InfoSec"
+  certification: COAE
+notebooks:
+  - notebooks/02_network_anomaly_detection.ipynb
+  - notebooks/02b_network_anomaly_visualizations.ipynb
+tags: [ids, nsl-kdd, random-forest, tabular]

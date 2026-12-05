@@ -1,0 +1,14 @@
+# Modelling
+scikit-learn==1.9.1
+numpy>=2.1
+pandas>=2.2
+nltk==3.10.4
+joblib>=1.4
+
+# Reports and tooling
+matplotlib>=3.9
+PyYAML>=6.0
+jsonschema>=4.21
+requests>=2.32
+nbformat>=5.10
+pytest>=8.0

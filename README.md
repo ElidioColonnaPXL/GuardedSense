@@ -72,6 +72,7 @@ pip install -r requirements.txt
 python -m guardedsense data list
 python -m guardedsense data fetch nsl-kdd          # or: --from /path/to/your/copy
 python -m guardedsense train GS-0002               # train, evaluate, rebuild sheet + catalog
+pip install -r requirements-torch.txt              # only for the deep learning model (GS-0003)
 python -m guardedsense new malware pe-header-gradient-boosting --title "PE malware classifier"
 make test                                          # validate + pytest
 ```
@@ -81,7 +82,8 @@ Start with [docs/adding-a-model.md](docs/adding-a-model.md). How to read a sheet
 
 ## Roadmap
 
-- Malware classification on static PE features (EMBER-style feature vectors, no live samples)
+- Malware classification on static PE features (EMBER-style feature vectors, no live samples), next to the GS-0003 byteplot CNN
+- GS-0003: a validation split for early stopping, and a time-based test set on newer samples
 - Evaluate GS-0002 on the official KDDTest+ split with unseen attack types, then on Zeek `conn.log` features
 - Phishing URL and email-header models alongside the SMS classifier
 - Explainability on the sheet (SHAP for tree models)
@@ -89,7 +91,7 @@ Start with [docs/adding-a-model.md](docs/adding-a-model.md). How to read a sheet
 
 ## Credits
 
-Models GS-0001 and GS-0002 follow the HTB Academy *Applications of AI in InfoSec* module (COAE
+Models GS-0001 to GS-0003 follow the HTB Academy *Applications of AI in InfoSec* module (COAE
 path); the code and write-ups are my own and the module's flags and portal steps are not
-published. Datasets belong to their authors (UCI SMS Spam Collection, UNB NSL-KDD); see
+published. Datasets belong to their authors (UCI SMS Spam Collection, UNB NSL-KDD, Malimg by Nataraj et al.); see
 [datasets/datasets.yml](datasets/datasets.yml) for sources and licences.

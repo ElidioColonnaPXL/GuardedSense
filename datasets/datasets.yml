@@ -29,3 +29,20 @@ nsl-kdd:
     - name: KDDTest+.txt
       url: https://raw.githubusercontent.com/jmnwong/NSL-KDD-Dataset/master/KDDTest%2B.txt
       sha256: fa46b0935342616aa83b7c2578db355b6a7aaabbc492248172c7a1e8b7ab8f84
+
+malimg:
+  title: Malimg (malware byteplot images, 25 families)
+  homepage: https://dl.acm.org/doi/10.1145/2016904.2016908
+  licence: research use, see the paper (Nataraj et al., VizSec 2011)
+  manual: true
+  notes: >
+    9,339 grayscale PNG byteplots of Windows PE malware in 25 family folders. A byteplot is a
+    byte-for-byte copy of the binary drawn as pixels, so treat the archive like a sample set:
+    keep it out of the repository and never publish the full-resolution images. The HTB module
+    mirrors it on Google Drive (file id 1M83VzyIQj_kuE9XzhClGK5TZWh1T_pr-, about 1.1 GB; for
+    example `gdown 1M83VzyIQj_kuE9XzhClGK5TZWh1T_pr-`). Place malimg_dataset.zip in
+    data/malimg/ or run `python -m guardedsense data fetch malimg --from /path/to/malimg_dataset.zip`.
+    model.py extracts it and makes the 80/20 split on first use.
+  files:
+    - name: malimg_dataset.zip
+      sha256: 9766ae9f1daa520e367fb486ca94728fe1485c0f5cb8314c312d77089a1fe9ec

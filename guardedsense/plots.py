@@ -268,11 +268,13 @@ def overview(rows: list[tuple[str, dict]], out_file: Path) -> None:
         values = [r.get(key) or 0 for _, r in rows]
         bars = ax.bar(x + (k - (len(metrics) - 1) / 2) * width, values, width - 0.03, color=style.series(k), label=label)
         ax.bar_label(bars, fmt="%.2f", fontsize=7.5, padding=2, color=style.TEXT_2)
-    ax.set_xticks(x, [name for name, _ in rows])
+    import textwrap
+
+    ax.set_xticks(x, ["\n".join(w for line in name.split("\n") for w in textwrap.wrap(line, 30)) for name, _ in rows], fontsize=9)
     ax.set_ylim(0, 1.12)
     ax.set_ylabel("Score on held-out split")
     ax.set_title("GuardedSense models, held-out performance")
-    ax.legend(loc="upper center", ncols=len(metrics), bbox_to_anchor=(0.5, -0.12))
+    ax.legend(loc="upper center", ncols=len(metrics), bbox_to_anchor=(0.5, -0.3))
     ax.grid(axis="x", visible=False)
     fig.tight_layout()
     out_file.parent.mkdir(parents=True, exist_ok=True)

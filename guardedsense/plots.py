@@ -12,6 +12,8 @@ from sklearn.preprocessing import label_binarize
 from guardedsense import style
 from guardedsense.result import Split
 
+MANY = 10  # above this many classes, figures switch to compact layouts
+
 
 def _save(fig, out_dir: Path, name: str) -> str:
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -50,10 +52,36 @@ def confusion(split: Split, labels: list[str], out_dir: Path, split_name: str) -
     cm = skm.confusion_matrix(split.y_true, split.y_pred, labels=range(len(labels)))
     rows = cm.sum(axis=1, keepdims=True)
     norm = np.divide(cm, rows, out=np.zeros_like(cm, dtype=float), where=rows > 0) * 100
+    if len(labels) > MANY:
+        return _confusion_many(cm, norm, labels, out_dir, split_name)
     size = max(4.2, 0.9 * len(labels) + 2)
     fig, axes = plt.subplots(1, 2, figsize=(2 * size + 0.6, size))
     _heatmap(axes[0], cm, labels, lambda v: f"{v:,}", f"Confusion matrix, counts ({split_name}, log colour)", log=True)
     _heatmap(axes[1], norm, labels, lambda v: f"{v:.1f}%", "Row-normalised (recall per class)", vmax=100)
+    fig.tight_layout()
+    return _save(fig, out_dir, "confusion_matrix.png")
+
+
+def _confusion_many(cm, norm, labels, out_dir: Path, split_name: str) -> str:
+    """One row-normalised panel; cells show counts, empty cells stay blank."""
+    n = len(labels)
+    size = 0.42 * n + 2.5
+    fig, ax = plt.subplots(figsize=(size + 1.2, size))
+    im = ax.imshow(norm, cmap=style.SEQUENTIAL, vmin=0, vmax=100)
+    ax.grid(False)
+    ax.set_xticks(range(n), labels, rotation=90, fontsize=8)
+    ax.set_yticks(range(n), labels, fontsize=8)
+    ax.set_xlabel("Predicted")
+    ax.set_ylabel("Actual")
+    ax.set_title(f"Confusion matrix ({split_name}): colour = share of the row, numbers = samples")
+    for i in range(n):
+        for j in range(n):
+            if cm[i, j]:
+                ax.text(j, i, f"{cm[i, j]:,}", ha="center", va="center", fontsize=6.5,
+                        color="#ffffff" if norm[i, j] > 55 else style.TEXT)
+    for spine in ax.spines.values():
+        spine.set_visible(False)
+    fig.colorbar(im, ax=ax, fraction=0.04, pad=0.02, label="% of actual class")
     fig.tight_layout()
     return _save(fig, out_dir, "confusion_matrix.png")
 
@@ -71,13 +99,23 @@ def curves(split: Split, labels: list[str], out_dir: Path, split_name: str) -> s
             for i in range(len(labels))
             if 0 < yb[:, i].sum() < len(yb)
         ]
-    for name, truth, score, colour_idx in targets:
-        colour = style.series(colour_idx)
+    many = len(targets) > MANY
+    weakest = set()
+    if many:  # label only the weakest classes: up to five with average precision below 0.99
+        aps = {name: skm.average_precision_score(truth, score) for name, truth, score, _ in targets}
+        weakest = {name for name in sorted(aps, key=aps.get)[:5] if aps[name] < 0.99}
+    for k, (name, truth, score, colour_idx) in enumerate(targets):
         fpr, tpr, _ = skm.roc_curve(truth, score)
-        roc_ax.plot(fpr, tpr, color=colour, label=f"{name}  AUC {skm.auc(fpr, tpr):.3f}")
         prec, rec, _ = skm.precision_recall_curve(truth, score)
         ap = skm.average_precision_score(truth, score)
-        pr_ax.plot(rec, prec, color=colour, label=f"{name}  AP {ap:.3f}", drawstyle="steps-post")
+        if many and name not in weakest:
+            kw = dict(color=style.NEUTRAL, lw=0.8, alpha=0.6)
+            roc_label = pr_label = None
+        else:
+            kw = dict(color=style.series(sorted(weakest).index(name) if many else colour_idx))
+            roc_label, pr_label = f"{name}  AUC {skm.auc(fpr, tpr):.3f}", f"{name}  AP {ap:.3f}"
+        roc_ax.plot(fpr, tpr, label=roc_label, **kw)
+        pr_ax.plot(rec, prec, label=pr_label, drawstyle="steps-post", **kw)
         if len(targets) == 1:
             pr_ax.axhline(truth.mean(), color=style.NEUTRAL, lw=1, ls="--", label=f"Chance (prevalence {truth.mean():.1%})")
     roc_ax.plot([0, 1], [0, 1], color=style.NEUTRAL, lw=1, ls="--", label="Chance")
@@ -85,7 +123,7 @@ def curves(split: Split, labels: list[str], out_dir: Path, split_name: str) -> s
     roc_ax.set(xlabel="False positive rate", ylabel="True positive rate", xlim=(0, 1), ylim=(0, 1.02))
     roc_ax.set_title(f"ROC{kind} ({split_name})")
     pr_ax.set(xlabel="Recall", ylabel="Precision", xlim=(0, 1), ylim=(0, 1.02))
-    pr_ax.set_title(f"Precision-recall{kind} ({split_name})")
+    pr_ax.set_title(f"Precision-recall{kind} ({split_name})" + ("\ncoloured: classes with AP below 0.99, grey: the rest" if many else ""))
     roc_ax.legend(loc="lower right", fontsize=8.5)
     pr_ax.legend(loc="center left", fontsize=8.5)
     fig.tight_layout()
@@ -94,6 +132,8 @@ def curves(split: Split, labels: list[str], out_dir: Path, split_name: str) -> s
 
 def per_class(report: dict, labels: list[str], out_dir: Path, split_name: str) -> str:
     names = ["precision", "recall", "f1"]
+    if len(labels) > MANY:
+        return _per_class_many(report, labels, names, out_dir, split_name)
     x = np.arange(len(labels))
     width = 0.26
     fig, ax = plt.subplots(figsize=(max(6, 1.5 * len(labels) + 2), 4.2))
@@ -108,6 +148,25 @@ def per_class(report: dict, labels: list[str], out_dir: Path, split_name: str) -
     ax.set_title(f"Per-class precision, recall and F1 ({split_name})")
     ax.legend(loc="upper center", ncols=3, bbox_to_anchor=(0.5, -0.16))
     ax.grid(axis="x", visible=False)
+    fig.tight_layout()
+    return _save(fig, out_dir, "per_class.png")
+
+
+def _per_class_many(report: dict, labels: list[str], names: list[str], out_dir: Path, split_name: str) -> str:
+    """Horizontal dot plot sorted by F1, worst class on top."""
+    order = sorted(labels, key=lambda lab: report["per_class"][lab]["f1"], reverse=True)
+    y = np.arange(len(order))
+    fig, ax = plt.subplots(figsize=(8.5, 0.34 * len(order) + 1.6))
+    for k, metric in enumerate(names):
+        values = [report["per_class"][lab][metric] for lab in order]
+        ax.scatter(values, y, s=36 if metric == "f1" else 22, color=style.series(k), zorder=3 if metric == "f1" else 2,
+                   marker="o" if metric == "f1" else "|", label=metric.capitalize() if metric != "f1" else "F1")
+    ax.set_yticks(y, [f"{lab} (n={report['per_class'][lab]['support']:,})" for lab in order], fontsize=8.5)
+    ax.set_xlim(-0.02, 1.04)
+    ax.set_xlabel("Score")
+    ax.set_title(f"Per-class precision, recall and F1 ({split_name}), worst F1 on top")
+    ax.legend(loc="lower left", ncols=3, fontsize=8.5)
+    ax.grid(axis="y", visible=False)
     fig.tight_layout()
     return _save(fig, out_dir, "per_class.png")
 
@@ -209,11 +268,13 @@ def overview(rows: list[tuple[str, dict]], out_file: Path) -> None:
         values = [r.get(key) or 0 for _, r in rows]
         bars = ax.bar(x + (k - (len(metrics) - 1) / 2) * width, values, width - 0.03, color=style.series(k), label=label)
         ax.bar_label(bars, fmt="%.2f", fontsize=7.5, padding=2, color=style.TEXT_2)
-    ax.set_xticks(x, [name for name, _ in rows])
+    import textwrap
+
+    ax.set_xticks(x, ["\n".join(w for line in name.split("\n") for w in textwrap.wrap(line, 30)) for name, _ in rows], fontsize=9)
     ax.set_ylim(0, 1.12)
     ax.set_ylabel("Score on held-out split")
     ax.set_title("GuardedSense models, held-out performance")
-    ax.legend(loc="upper center", ncols=len(metrics), bbox_to_anchor=(0.5, -0.12))
+    ax.legend(loc="upper center", ncols=len(metrics), bbox_to_anchor=(0.5, -0.3))
     ax.grid(axis="x", visible=False)
     fig.tight_layout()
     out_file.parent.mkdir(parents=True, exist_ok=True)

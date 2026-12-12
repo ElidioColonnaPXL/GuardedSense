@@ -93,7 +93,14 @@ def cmd_data(args) -> int:
 def _environment() -> dict[str, str]:
     import sklearn
 
-    return {"python": platform.python_version(), "scikit-learn": sklearn.__version__}
+    env = {"python": platform.python_version(), "scikit-learn": sklearn.__version__}
+    try:
+        import torch
+
+        env["torch"] = torch.__version__
+    except ImportError:
+        pass
+    return env
 
 
 def cmd_train(args) -> int:
@@ -102,8 +109,15 @@ def cmd_train(args) -> int:
     from guardedsense import plots
     from guardedsense.evaluate import evaluate_split
 
+    from guardedsense import data
+
+    datasets = load_datasets()
     for m in find(args.model):
         print(f"== {m.id} {m.slug}")
+        name = m.meta["dataset"]
+        if args.model == "all" and datasets.get(name, {}).get("manual") and data.verify(name):
+            print(f"   skipped: {name} is a manual dataset and is not in data/{name}/ (see datasets/datasets.yml)")
+            continue
         result = m.module().train(paths.DATA_DIR, args.seed)
         reports = {name: evaluate_split(split, result.labels) for name, split in result.splits.items()}
         report_split = m.meta["report_split"]

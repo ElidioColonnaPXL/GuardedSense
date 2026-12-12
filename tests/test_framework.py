@@ -62,6 +62,18 @@ def test_figures_render(tmp_path, binary):
         assert (tmp_path / name).stat().st_size > 5_000
 
 
+def test_many_class_figures_stay_readable(tmp_path):
+    labels = [f"family{i}" for i in range(25)]
+    split = _multiclass(n=1500, k=25)
+    result = TrainResult(None, labels, {"test": split})
+    made = plots.render_all(result, "test", {"test": evaluate_split(split, labels)}, tmp_path)
+    from PIL import Image
+
+    for name in made:
+        width, _ = Image.open(tmp_path / name).size
+        assert width < 4000, f"{name} is {width}px wide"
+
+
 def test_repository_is_valid():
     assert cli.main(["validate"]) == 0
 

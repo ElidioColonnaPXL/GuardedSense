@@ -1,4 +1,9 @@
-# GuardedSense
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo/guardedsense-logo-title-dark.svg">
+    <img src="assets/logo/guardedsense-logo-title-light.svg" alt="GuardedSense" width="460">
+  </picture>
+</h1>
 
 Machine learning for the blue team: spam and phishing filtering, network anomaly detection,
 malware classification and more, each model with a reproducible training script and a visual
